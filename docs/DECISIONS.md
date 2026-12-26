@@ -53,3 +53,5 @@ Format: reading taken — reason — how to change.
 - **Title and sticker book are one screen** — one step less before playing. — `web/index.html`.
 - **Unusual controllers are taught in the grown-up menu** (left, right, up, down, shoot, pause); a taught pad opens that menu by holding pause alone for 3 s — odd adapters have no reliable Select. — `web/pad.js`.
 - **New ship colours open after levels 2 and 4**, like the Godot game. — `web/main.js`, `drawLevels`.
+- **Published from `main`** (user, 2026-12-26) by a GitHub workflow that uploads only `web/` — the repo also holds the Godot project, which visitors don't need. — `.github/workflows/pages.yml`.
+- **On a pad nobody has set up, Start or any unknown button works in the menus** — with the PS2 adapter, Start did nothing at first. — `web/main.js`, `readPad`.

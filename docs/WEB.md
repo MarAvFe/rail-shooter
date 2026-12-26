@@ -27,6 +27,7 @@ Not chosen: 2D sprites (ComfyUI) need every angle of every ship drawn consistent
 - `levels/` is a copy of the Godot levels; `audio/` is the same sound as mp3; `vendor/` is three.js 0.188.0, unmodified except one import path in BufferGeometryUtils.
 - Run: `python3 -m http.server 8000 -d web`, then http://localhost:8000 (models: `/gallery.html`). It needs a server; opening the file directly does not work.
 - Check everything: `web/test.sh`.
+- Live at https://marcelloavila.com/rail-shooter/. Every push to `main` publishes `web/` (`.github/workflows/pages.yml`).
 
 ## Left out
 

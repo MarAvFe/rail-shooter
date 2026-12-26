@@ -126,10 +126,17 @@ if (part === 'pad') { // a fake PS2 adapter: d-pad is one axis resting at 1.28, 
   const frames = () => js('new Promise((r) => { let n = 4; const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); })'); // the game reads the pad once per frame
   const b = async (i) => { await js(`fake.buttons[${i}].pressed = true`); await frames(); await js(`fake.buttons[${i}].pressed = false`); await frames(); };
   const hat = async (v) => { await js(`fake.axes[2] = ${v}`); await frames(); await js('fake.axes[2] = 1.28'); await frames(); };
+  await sleep(500);
+  for (const i of [9, 5]) { // straight out of the box
+    await b(i);
+    check(`button ${i} starts the game on a pad nobody has set up`, await until('!!game.run && !document.getElementById("fade").className'));
+    await js('game.pause()'); await press('#home');
+    await until('!game.run && !document.getElementById("fade").className');
+  }
   await send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'F1', key: 'F1' });
   await until(visible('#parent'));
   await send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'F1', key: 'F1' });
-  await press('#teach'); await sleep(400);
+  await press('#teach'); await frames();
   await hat(0.71); await hat(-0.43); await hat(-1); await hat(0.14);
   await b(7); await b(7); // the same button twice must not be taken for pause as well
   check('teaching waits for a button not used yet', (await js('document.getElementById("say").textContent')).includes('PAUSE'));

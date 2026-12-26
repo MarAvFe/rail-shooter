@@ -285,15 +285,18 @@ function readPad() {
   const now = padMap.read(p, save.pad), press = (k) => now[k] && !was[k];
   Object.assign(pad, { x: now.x, y: now.y, fire: now.fire });
   padHold = now.hold;
-  const fresh = now.other.filter((i) => !was.other.includes(i));
+  const fresh = now.other.filter((i) => !was.other.includes(i)), wasPlaying = playing(), wasPaused = paused;
   if (press('fire') || press('pause') || fresh.length) { sound.unlock(); skipEnding(); }
   const stick = Math.abs(now.x) > 0.5 ? Math.sign(now.x) : Math.abs(now.y) > 0.5 ? -Math.sign(now.y) : 0;
   if (!playing()) {
     if (stick && !stickWas) move(stick);
-    if (press('fire')) document.activeElement?.click?.();
+    // Start also begins the game, and on a pad nobody has set up yet any button does: its buttons can be anywhere
+    const unknown = p.mapping !== 'standard' && !padMap.isTaught(save.pad);
+    if (press('fire') || (unknown && fresh.length)) document.activeElement?.click?.();
+    else if (press('pause') && !now.hold && !run && !ending && $('parent').hidden) $('go').click();
   }
-  if (press('pause') && !(now.hold && !padMap.isTaught(save.pad))) { if (playing()) pause(); else if (paused && $('parent').hidden) resume(); }
-  if (fresh.length) honk();
+  if (press('pause') && !(now.hold && !padMap.isTaught(save.pad))) { if (wasPlaying) pause(); else if (wasPaused && $('parent').hidden) resume(); }
+  if (fresh.length && wasPlaying) honk();
   stickWas = stick; was = now;
 }
 const ASK = { left: ['LEFT', 'IZQUIERDA'], right: ['RIGHT', 'DERECHA'], up: ['UP', 'ARRIBA'], down: ['DOWN', 'ABAJO'], fire: ['the button to SHOOT', 'el botón de DISPARAR'], pause: ['the button to PAUSE', 'el botón de PAUSA'] };
