@@ -536,3 +536,9 @@ These are the prompts that changed scope or direction, in order. Small fixes are
 5. *"also add mit license. and add a prompt.md with the original prompt used to create this whole project"*: that request created this file.
 
 The full decision trail is in [`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/ITERATIONS.md`](docs/ITERATIONS.md).
+
+---
+
+## Follow-up, 2026-12-26: web version
+
+> rewrite rail-shooter and curious for speed to be web-based. but actually, challenge my choice of toolstack, because those sprites are not perfect though they are playable but maybe another stack is easier to maintain and create sprites? let's go with 1 game at a time

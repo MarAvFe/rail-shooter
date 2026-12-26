@@ -27,3 +27,6 @@ No names, designs, layouts, music or sounds from existing games, films or franch
 | manifold3d | Apache-2.0 | no |
 
 For a Steam release, include Godot's licence text and third-party notices (`godot --license` / Engine.get_license_info()) in the credits or a `licenses/` folder.
+
+## Web version
+- [three.js](https://threejs.org) 0.188.0, MIT. Copy in `web/vendor/`, licence in `web/vendor/three-LICENSE.txt`.

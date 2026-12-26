@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>rail-shooter</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3 30 26 16 21 2 26z' fill='%236fbdec'/></svg>">
+<link rel="stylesheet" href="style.css">
+<canvas id="view"></canvas>
+<div id="orbs" class="screen-play" aria-hidden="true"></div>
+<button id="pause" class="round small screen-play" aria-label="Pause" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+
+<main class="screen" id="title">
+  <button class="round big" id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  <nav id="levels" aria-label="Levels"></nav>
+  <button class="round small" id="gear" aria-label="Grown-ups: hold 3 seconds"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.4 2h3.2l.5 2.7 1.7.7 2.3-1.6 2.2 2.3-1.5 2.2.7 1.8 2.7.4v3.1l-2.7.5-.7 1.7 1.5 2.3-2.2 2.2-2.3-1.5-1.7.7-.5 2.7h-3.2l-.4-2.7-1.8-.7-2.2 1.5-2.3-2.2 1.6-2.3-.7-1.7L1.900 13.600v-3.100l2.700-.4.7-1.800L3.700 6.100 6 3.800l2.200 1.600 1.800-.7zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"/></svg></button>
+</main>
+
+<div class="screen dim" id="paused" hidden>
+  <button class="round big" id="resume" aria-label="Continue"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="round" id="again" aria-label="Back to the last checkpoint"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+  <button class="round" id="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+</div>
+
+<div class="screen dim" id="parent" hidden><form class="card">
+  <h1 data-es="Para adultos">Grown-ups</h1>
+  <label><span data-es="Velocidad">Speed</span><input type="range" id="speed" min="0.5" max="1.5" step="0.1"></label>
+  <label><span data-es="Música">Music</span><input type="range" id="music" min="0" max="1" step="0.1"></label>
+  <label><span data-es="Sonidos">Sounds</span><input type="range" id="sfx" min="0" max="1" step="0.1"></label>
+  <label><span data-es="Invertir arriba y abajo">Swap up and down</span><input type="checkbox" id="invert"></label>
+  <label><span data-es="Abrir todos los niveles">Open every level</span><input type="checkbox" id="openAll"></label>
+  <div><button type="button" id="full" data-es="Pantalla completa">Full screen</button><button type="button" id="done" data-es="Listo">Done</button></div>
+  <p data-es="La velocidad cambia al empezar el siguiente nivel.">Speed changes when the next level starts.</p>
+</form></div>
+<div id="fade"></div>
+<script type="module" src="main.js"></script>
+</html>

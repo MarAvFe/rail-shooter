@@ -43,3 +43,11 @@ Format: reading taken — reason — how to change.
 ## Rename (user, 2026-10-13)
 - The game is now called **rail-shooter** (was the working title "Sky Skimmers"): window title, exe/binary names, README, credits. `PROMPT.md` keeps the original bootstrap prompt verbatim, so it still says "Sky Skimmers".
 - Godot derives the user-data folder from `config/name`, so saves and bindings now live under `rail-shooter/`. Progress from the old "Sky Skimmers" folder is not migrated (only dev/test saves existed).
+
+## Web version (user, 2026-12-26)
+- **three.js without a build step, in `web/` on the `web` branch.** — Reasons and measurements in `docs/WEB.md`. — To undo: delete the branch; the Godot game is untouched.
+- **rail-shooter goes first**, curious-for-speed after — it is the smaller one (one player, less code) and tests the art approach. — Order can be swapped, `art.js` helpers carry over.
+- **Same rules and numbers as the Godot game** — a playtested feel should not change by accident; bot results match within a few seconds. — Constants are at the top of `web/game.js`.
+- **Critters are drawn about 1.4x bigger and redesigned** (the crescent is now a bumblebee) — they were drawn less than half their hit size. — `web/art.js`.
+- **Touch:** drag to steer, shooting is automatic while touching, a second finger honks — one hand is enough for a small child. — `web/main.js`, "Touch or mouse".
+- **Title and sticker book are one screen** — one step less before playing. — `web/index.html`.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models - rail-shooter</title>
+<style>body{margin:0;font:15px system-ui;background:#e9e4f2;color:#4a3f66}canvas{position:fixed;inset:0;width:100%;height:100%}p{position:fixed;left:16px;bottom:8px}</style>
+<canvas id="c"></canvas><p>Edit art.js, then reload. Drag to turn. ?one=drifter shows a single model.</p>
+<script type="module">
+import * as T from './vendor/three.module.js';
+import * as art from './art.js';
+import { random } from './world.js';
+const L = await (await fetch('levels/level_4.json')).json(), M = await (await fetch('levels/level_1.json')).json();
+const small = (n, p = M.palette) => () => art.model(art.SCENERY[n](p, random(4)), n === 'cloud' ? 0 : .12);
+const all = { kite: () => art.kite(0), kite1: () => art.kite(1), kite2: () => art.kite(2), sled: () => art.sled(0), sled1: () => art.sled(1), sled2: () => art.sled(2),
+  drifter: art.drifter, buzzer: art.buzzer, pod: art.pod, guardian: art.guardian, orb: art.orb, bird: art.bird,
+  tree: small('tree'), boulder: small('boulder'), bush: small('bush'), crystal: small('crystal', L.palette), cloud: small('cloud'), island: small('island') };
+const one = new URLSearchParams(location.search).get('one'), names = all[one] ? [one] : Object.keys(all);
+const r = new T.WebGLRenderer({ canvas: c, antialias: true }), scene = new T.Scene(), cam = new T.OrthographicCamera();
+scene.background = new T.Color('#e9e4f2'); art.lights(scene);
+const cols = Math.ceil(Math.sqrt(names.length * 1.7)), rows = Math.ceil(names.length / cols);
+const items = names.map((n, i) => {
+  const m = all[n](), box = new T.Box3().setFromObject(m), size = box.getBoundingSphere(new T.Sphere()), g = new T.Group();
+  m.position.sub(size.center); g.add(m); g.scale.setScalar(.47 / size.radius * 1.15);
+  g.position.set(i % cols - (cols - 1) / 2, (rows - 1) / 2 - Math.floor(i / cols), 0);
+  scene.add(g); return g;
+});
+let turn = 0, drag = null;
+onpointerdown = (e) => drag = e.clientX; onpointerup = () => drag = null; onpointermove = (e) => { if (drag !== null) { turn += (e.clientX - drag) / 100; drag = e.clientX; } };
+r.setAnimationLoop((t) => {
+  r.setSize(innerWidth, innerHeight, false);
+  const a = innerWidth / innerHeight, h = Math.max(rows, cols / a) / 2 * 1.04;
+  Object.assign(cam, { left: -h * a, right: h * a, top: h, bottom: -h, near: -50, far: 50 }); cam.position.set(0, .0, 5); cam.updateProjectionMatrix();
+  items.forEach((g, i) => { g.rotation.set(.3, turn + .5 + (names[i].match(/kite|sled/) ? Math.PI : 0) + Math.sin(t / 2500) * .5, 0); });
+  r.render(scene, cam);
+});
+</script>
+</html>
