@@ -51,3 +51,5 @@ Format: reading taken — reason — how to change.
 - **Critters are drawn about 1.4x bigger and redesigned** (the crescent is now a bumblebee) — they were drawn less than half their hit size. — `web/art.js`.
 - **Touch:** drag to steer, shooting is automatic while touching, a second finger honks — one hand is enough for a small child. — `web/main.js`, "Touch or mouse".
 - **Title and sticker book are one screen** — one step less before playing. — `web/index.html`.
+- **Unusual controllers are taught in the grown-up menu** (left, right, up, down, shoot, pause); a taught pad opens that menu by holding pause alone for 3 s — odd adapters have no reliable Select. — `web/pad.js`.
+- **New ship colours open after levels 2 and 4**, like the Godot game. — `web/main.js`, `drawLevels`.

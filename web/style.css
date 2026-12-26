@@ -15,6 +15,11 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #levels { display: flex; gap: clamp(8px, 1.6vw, 20px); }
 #levels .round { width: clamp(46px, 9vw, 92px); height: clamp(46px, 9vw, 92px); border: 5px solid #fffaf3; }
 #levels .round:disabled { filter: saturate(.25) opacity(.55); cursor: default; }
+#colours { position: fixed; left: max(16px, env(safe-area-inset-left)); top: 16px; display: flex; gap: 12px; }
+#colours .round { width: 56px; height: 56px; border: 5px solid #fffaf3; }
+#colours .round.mine { border-color: #4a3f66; }
+#colours .round:disabled { filter: saturate(.25) opacity(.55); cursor: default; }
+#say { font-weight: 600; }
 #gear { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 16px; }
 #gear.holding svg { transition: transform 3s linear; transform: rotate(360deg); }
 #pause { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 14px; opacity: .6; }

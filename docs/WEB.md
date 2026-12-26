@@ -9,7 +9,7 @@ Measured 2026-12-26 on this game.
 
 | | Godot, exported to web | three.js, no build step |
 |---|---|---|
-| Work | none, it exports and starts in Chrome as it is | rewrite of the game (`web/`, done for the slice) |
+| Work | none, it exports and starts in Chrome as it is | rewrite of the game (`web/`, done) |
 | Download | ~34 MB compressed (24 MB of it is WAV music that could shrink) | ~0.5 MB, plus ~3 MB of mp3 sound |
 | Change a model | edit Python, rebuild `.glb`, import, export | edit `web/art.js`, reload `gallery.html` |
 | All levels tested | minutes, in the engine | 7 s, in plain Node |
@@ -23,12 +23,12 @@ Not chosen: 2D sprites (ComfyUI) need every angle of every ship drawn consistent
 
 ## Files (`web/`)
 
-- `art.js` every model as code. `world.js` canyon, walls, sky, scenery from `levels/*.json`. `game.js` the rules, no page needed. `main.js` screens and input. `sound.js`.
+- `art.js` every model as code. `world.js` canyon, walls, sky, scenery from `levels/*.json`. `game.js` the rules, no page needed. `main.js` screens and input. `pad.js` gamepads. `ending.js` the sunrise. `sound.js`.
 - `levels/` is a copy of the Godot levels; `audio/` is the same sound as mp3; `vendor/` is three.js 0.188.0, unmodified except one import path in BufferGeometryUtils.
 - Run: `python3 -m http.server 8000 -d web`, then http://localhost:8000 (models: `/gallery.html`). It needs a server; opening the file directly does not work.
 - Check everything: `web/test.sh`.
 
-## Not in the slice
+## Left out
 
-Controller setup for unusual pads, ship colours, the sunrise ending, the crashed ship, the retro pixel look, offline use.
+The retro pixel look, the credits card, offline use.
 The level files still come from `tools/levels.py`.

@@ -1,5 +1,5 @@
 // Opens the real page in headless Chrome: every level starts and draws, buttons, keys and touch work, saving works.
-// Usage: node web/test/browser.mjs controls|low|high|end [screenshot folder]   (test.sh runs all parts at once; CHROME=/path if not found)
+// Usage: node web/test/browser.mjs controls|low|high|end|pad|sunrise [screenshot folder]   (test.sh runs all parts at once; CHROME=/path if not found)
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ const server = createServer((q, a) => {
 await new Promise((r) => server.once('listening', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 const profile = mkdtempSync(join(tmpdir(), 'rail-shooter-'));
-const proc = spawn(chrome, ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', '--window-size=1280,720',
+const proc = spawn(chrome, ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', `--window-size=${shots ? '1280,720' : '800,450'}`,
   '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let failed = 0;
 const end = () => { proc.once('exit', () => { rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); process.exit(failed ? 1 : 0); }); proc.kill(); };
@@ -71,8 +71,8 @@ await key('Escape');
 check('Escape again goes on', await until(`game.run.s > ${s}`));
 await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 const x0 = await js('game.run.ship.x');
-await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 640, y: 400 }] });
-await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 440, y: 400 }] });
+await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 400, y: 250 }] });
+await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 250 }] });
 check('dragging a finger left steers left and shoots', await until(`game.run.ship.x < ${x0} - 3 && game.run.fired`));
 await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 await send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -116,6 +116,66 @@ if (part === 'end') {
   check('and is saved', (await js('localStorage["rail-shooter"]')).includes('"cleared":[1]'));
   check('then goes back to the title', await until('!game.run', 40000));
   check('level 2 is now open', await js('!document.querySelectorAll("#levels button")[1].disabled'));
+}
+
+if (part === 'pad') { // a fake PS2 adapter: d-pad is one axis resting at 1.28, buttons are in odd places
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.fake = { connected: true, mapping: '', axes: [0, 0, 1.28], buttons: Array.from({ length: 12 }, () => ({ pressed: false })) };
+    navigator.getGamepads = () => [window.fake];` });
+  await open();
+  const frames = () => js('new Promise((r) => { let n = 4; const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); })'); // the game reads the pad once per frame
+  const b = async (i) => { await js(`fake.buttons[${i}].pressed = true`); await frames(); await js(`fake.buttons[${i}].pressed = false`); await frames(); };
+  const hat = async (v) => { await js(`fake.axes[2] = ${v}`); await frames(); await js('fake.axes[2] = 1.28'); await frames(); };
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'F1', key: 'F1' });
+  await until(visible('#parent'));
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'F1', key: 'F1' });
+  await press('#teach'); await sleep(400);
+  await hat(0.71); await hat(-0.43); await hat(-1); await hat(0.14);
+  await b(7); await b(7); // the same button twice must not be taken for pause as well
+  check('teaching waits for a button not used yet', (await js('document.getElementById("say").textContent')).includes('PAUSE'));
+  await b(3);
+  check('the controller is learned', await js('JSON.stringify(Object.keys(game.save.pad))') === '["left","right","up","down","fire","pause"]');
+  await shot('controller');
+  await press('#done'); await sleep(300);
+  await b(7);
+  check('its shoot button presses play', await until('game.run && game.run.t > 0.3'));
+  await js('fake.axes[2] = -0.43');
+  check('its d-pad steers right', await until('game.run.ship.x > 3'));
+  await js('fake.axes[2] = 0.71');
+  check('and left', await until('game.run.ship.x < -1'));
+  await js('fake.axes[2] = 1.28');
+  await b(3); check('its pause button pauses', await js(visible('#paused')));
+  await b(3); check('and goes on', !await js(visible('#paused')));
+  await js('fake.buttons[3].pressed = true');
+  check('holding pause opens the grown-up menu', await until(visible('#parent'), 9000));
+  await js('fake.buttons[3].pressed = false'); await sleep(300);
+  await press('#usual');
+  await js('fake.axes = [0, 0]; fake.mapping = "standard"; fake.buttons = Array.from({ length: 17 }, () => ({ pressed: false }))'); await sleep(200);
+  await press('#done'); await sleep(200);
+  await b(9); await js('fake.axes[0] = 1');
+  const x = await js('game.run.ship.x');
+  check('a normal controller works again', await until(`game.run.ship.x > ${x} + 3`));
+}
+
+if (part === 'sunrise') {
+  await open();
+  check('one ship colour at first', await js('[...document.querySelectorAll("#colours button")].map((b) => +!b.disabled).join("")') === '100');
+  await js('localStorage["rail-shooter"] = JSON.stringify({ cleared: [1, 2, 3, 4, 5], colour: 7, pad: { left: 3 } })');
+  await open(); await sleep(400);
+  check('all colours after levels 2 and 4, and a damaged save is repaired', await js('[...document.querySelectorAll("#colours button")].every((b) => !b.disabled) && game.save.colour === 0'));
+  await press('#colours button:nth-child(3)');
+  check('picking a colour is saved', (await js('localStorage["rail-shooter"]')).includes('"colour":2'));
+  await shot('colours');
+  await js('game.start(1)');
+  await js('game.run.s = 822; game.run.place(); game.run.follow(0, true); game.run.ship.x = 16; game.run.ship.y = -6'); await js('game.pause()'); await js('document.getElementById("paused").style.background = "none"'); await shot('crashed-ship');
+  await js('document.getElementById("resume").click(); 0');
+  await js('game.start(6)');
+  await until('game.run.L.id === 6');
+  await js('game.run.guardian.state = "asleep"; game.run.gaps.forEach((g) => g.passed = true); game.run.s = game.run.length - 1; 0');
+  check('the last level leads to the sunrise', await until('!!game.ending', 45000));
+  await js('game.ending.t = 9; 0'); await shot('sunrise');
+  await key('KeyX');
+  check('any press skips it', await until('!game.ending && !document.getElementById("title").hidden'));
 }
 
 check('no errors in the console', errors.length === 0, errors.join('\n'));

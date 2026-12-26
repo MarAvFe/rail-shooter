@@ -11,6 +11,7 @@
 
 <main class="screen" id="title">
   <button class="round big" id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  <nav id="colours" aria-label="Ship colours"></nav>
   <nav id="levels" aria-label="Levels"></nav>
   <button class="round small" id="gear" aria-label="Grown-ups: hold 3 seconds"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.4 2h3.2l.5 2.7 1.7.7 2.3-1.6 2.2 2.3-1.5 2.2.7 1.8 2.7.4v3.1l-2.7.5-.7 1.7 1.5 2.3-2.2 2.2-2.3-1.5-1.7.7-.5 2.7h-3.2l-.4-2.7-1.8-.7-2.2 1.5-2.3-2.2 1.6-2.3-.7-1.7L1.900 13.600v-3.100l2.700-.4.7-1.800L3.700 6.100 6 3.800l2.200 1.600 1.800-.7zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"/></svg></button>
 </main>
@@ -28,6 +29,8 @@
   <label><span data-es="Sonidos">Sounds</span><input type="range" id="sfx" min="0" max="1" step="0.1"></label>
   <label><span data-es="Invertir arriba y abajo">Swap up and down</span><input type="checkbox" id="invert"></label>
   <label><span data-es="Abrir todos los niveles">Open every level</span><input type="checkbox" id="openAll"></label>
+  <div><button type="button" id="teach" data-es="Enseñar un control raro">Set up an unusual controller</button><button type="button" id="usual" data-es="Control normal">Normal controller</button></div>
+  <p id="say" role="status" hidden></p>
   <div><button type="button" id="full" data-es="Pantalla completa">Full screen</button><button type="button" id="done" data-es="Listo">Done</button></div>
   <p data-es="La velocidad cambia al empezar el siguiente nivel.">Speed changes when the next level starts.</p>
 </form></div>

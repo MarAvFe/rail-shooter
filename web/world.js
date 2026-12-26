@@ -1,7 +1,7 @@
 // Turns one level file into a place: the rail, the canyon round it, walls with gaps, sky and scenery.
 // Cross-section coordinates everywhere: s = metres along the rail, x = right, y = up from the rail.
 import * as T from './vendor/three.module.js';
-import { toon, geometries, SCENERY, lights } from './art.js';
+import { toon, geometries, kite, SCENERY, lights } from './art.js';
 
 const UP = new T.Vector3(0, 1, 0);
 export const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -200,6 +200,17 @@ export function buildWorld(scene, L) {
     m.scale.set(k.r / 5, h / 3.6, k.r / 5);
     scene.add(m);
   });
+  if (L.id === 1 || L.id === 6) { // an old skimmer that came down long ago, half buried
+    const s = 860, x = rail.val(3, s) + 5, m = kite(), old = toon.clone();
+    old.color.set('#a9a2ad');
+    m.children[0].material = old;
+    m.userData.flame.visible = false;
+    m.children.filter((c) => c.material?.fog === false).forEach((c) => { c.visible = false; }); // engines are out
+    m.applyMatrix4(rail.matrix(s, x, cliff(s, x) + 0.5));
+    m.rotateY(2.3); m.rotateX(-0.35); m.rotateZ(0.4);
+    m.scale.setScalar(1.5);
+    scene.add(m);
+  }
   let gate = null;
   if (L.gate) {
     gate = new T.MeshToonMaterial({ color: pal.w[2], gradientMap: toon.gradientMap, emissive: '#ffcf7a', emissiveIntensity: 0 });
